@@ -21,7 +21,7 @@ configurations {
 
 loom {
     accessWidenerPath.set(project(":Common").loom.accessWidenerPath)
-    forge.convertAccessWideners(tasks.shadowJar, "wayfinder.accessWidener")
+    forge.convertAccessWideners(tasks.shadowJar, "wayfinder.classtweaker")
 }
 
 dependencies {

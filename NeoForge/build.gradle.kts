@@ -31,7 +31,7 @@ loom {
         )
     }
 
-    neoForge.convertAccessWideners(tasks.shadowJar, "wayfinder.accessWidener")
+    neoForge.convertAccessWideners(tasks.shadowJar, "wayfinder.classtweaker")
 }
 
 dependencies {
@@ -63,7 +63,7 @@ tasks {
     shadowJar {
         dependsOn(jar)
         from(zipTree(jar.get().archiveFile))
-        exclude("architectury.common.json", "net/potionstudios/wayfinder/neoforge/datagen/**", ".cache/**", "wayfinder.accesswidener")
+        exclude("architectury.common.json", "net/potionstudios/wayfinder/neoforge/datagen/**", ".cache/**")
         configurations = listOf(project.configurations.getByName("shadowCommon"))
         archiveClassifier.set(null)
     }

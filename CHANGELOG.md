@@ -1,3 +1,6 @@
+# 1.2.8
+- Move from AccessWidener to ClassTweaker and Require Fabric Loader 0.19.0 or newer
+
 # 1.2.7
 - Set Entity Type to Creature
 
