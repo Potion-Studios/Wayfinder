@@ -112,6 +112,7 @@ public class WayfinderEntity extends PathfinderMob implements GeoEntity, Ownable
 
     private int foundBiomeTick = -20 * Wayfinder.CONFIG.wayfinder.COOLDOWN.value();
     private int completedJourneys;
+    private long biomeSearchGeneration;
 
     public WayfinderEntity(Level level, Player owner) {
         this(WayfinderEntityTypes.WAYFINDER.get(), level);
@@ -202,7 +203,9 @@ public class WayfinderEntity extends PathfinderMob implements GeoEntity, Ownable
 
     public void setOwner(Player owner) {
         this.entityData.set(DATA_OWNERUUID_ID, Optional.ofNullable(owner).map(EntityReference::of));
-        PlatformHandler.PLATFORM_HANDLER.setWayfinder(owner, getUUID());
+        if (owner == null)
+            biomeSearchGeneration++;
+        else PlatformHandler.PLATFORM_HANDLER.setWayfinder(owner, getUUID());
     }
 
     public void setOwnerReference(EntityReference<LivingEntity> ownerReference) {
@@ -297,6 +300,7 @@ public class WayfinderEntity extends PathfinderMob implements GeoEntity, Ownable
     }
 
     public void startBiomeSearch(Identifier biome) {
+        long searchGeneration = ++biomeSearchGeneration;
         ServerLevel serverLevel = (ServerLevel) level();
         if (serverLevel.getBiome(blockPosition()).is(biome)) {
             no();
@@ -311,7 +315,7 @@ public class WayfinderEntity extends PathfinderMob implements GeoEntity, Ownable
                         Wayfinder.CONFIG.wayfinder.MAX_SEARCH_DISTANCE.value(),
                         32, 64))
                 .thenAccept(result -> serverLevel.getServer().execute(() -> {
-                    if (!isAlive()) return;
+                    if (!isAlive() || searchGeneration != biomeSearchGeneration) return;
 
                     if (result != null) {
                         BlockPos biomePos = result.getFirst();
@@ -323,6 +327,13 @@ public class WayfinderEntity extends PathfinderMob implements GeoEntity, Ownable
                         playSound(SoundEvents.ENCHANTMENT_TABLE_USE);
                     } else no();
                 }));
+    }
+
+    public void cancelBiomeSearch() {
+        biomeSearchGeneration++;
+        getBrain().eraseMemory(WayfinderMemoryModuleType.JOURNEY_TARGET_POS.get());
+        setStartBlockPos(Optional.empty());
+        triggerAnim("controller", "searching_end");
     }
 
     public void no() {

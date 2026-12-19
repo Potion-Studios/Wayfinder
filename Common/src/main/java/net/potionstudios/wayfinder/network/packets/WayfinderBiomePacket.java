@@ -10,7 +10,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.potionstudios.wayfinder.PlatformHandler;
 import net.potionstudios.wayfinder.Wayfinder;
-import net.potionstudios.wayfinder.world.entity.ai.memory.WayfinderMemoryModuleType;
 import net.potionstudios.wayfinder.world.entity.wayfinder.WayfinderEntity;
 import com.geckolib.network.packet.MultiloaderPacket;
 import org.jspecify.annotations.NonNull;
@@ -32,7 +31,7 @@ public record WayfinderBiomePacket(Identifier biome) implements MultiloaderPacke
 			Entity entity = player.level().getEntity(PlatformHandler.PLATFORM_HANDLER.getWayfinder(player));
 			if (entity instanceof WayfinderEntity wayfinder)
 				if (biome.equals(Wayfinder.id("clear_packet"))) {
-					wayfinder.getBrain().eraseMemory(WayfinderMemoryModuleType.JOURNEY_TARGET_POS.get());
+					wayfinder.cancelBiomeSearch();
 					wayfinder.playSound(SoundEvents.BOOK_PUT);
 				}
 				else wayfinder.startBiomeSearch(biome);

@@ -1,4 +1,7 @@
 # 1.2.8
+- Fix removing a Wayfinder without killing it and prevent journey completion without an owner
+- Fix journey distance calculations used for adventure progress
+- Prevent canceled or outdated biome searches from restarting a journey
 - Move from AccessWidener to ClassTweaker and Require Fabric Loader 0.19.0 or newer
 
 # 1.2.7

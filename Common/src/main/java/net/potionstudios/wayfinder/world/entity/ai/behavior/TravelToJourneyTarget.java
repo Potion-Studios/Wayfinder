@@ -51,14 +51,17 @@ public class TravelToJourneyTarget extends Behavior<WayfinderEntity> {
         Vec3 to = Vec3.atCenterOf(target).subtract(entity.position());
         double dist = to.length();
 
-        if (dist <= 4.0) {
-            int completedDistance = entity.getStartBlockPos().isPresent() ? (int) entity.getStartBlockPos().get().distSqr(target) : 0;
-            WayfinderCriteriaTriggers.WAYFINDER_GOT_TO_BIOME.get().trigger((ServerPlayer) entity.getOwner(), level.getBiome(target).unwrapKey().get(), level.dimension(), completedDistance);
-            entity.incrementCompletedJourneys((ServerPlayer) entity.getOwner(), completedDistance);
+        if (entity.getOwner() == null || entity.getOwner().isDeadOrDying()) {
             entity.setStartBlockPos(Optional.empty());
             brain.eraseMemory(WayfinderMemoryModuleType.JOURNEY_TARGET_POS.get());
             stop(level, entity, gameTime);
-        } else if (entity.getOwner() == null || entity.getOwner().isDeadOrDying()) {
+        } else if (dist <= 4.0) {
+            int completedDistance = entity.getStartBlockPos()
+                    .map(startPos -> (int) Math.sqrt(startPos.distSqr(target)))
+                    .orElse(0);
+            ServerPlayer owner = (ServerPlayer) entity.getOwner();
+            WayfinderCriteriaTriggers.WAYFINDER_GOT_TO_BIOME.get().trigger(owner, level.getBiome(target).unwrapKey().get(), level.dimension(), completedDistance);
+            entity.incrementCompletedJourneys(owner, completedDistance);
             entity.setStartBlockPos(Optional.empty());
             brain.eraseMemory(WayfinderMemoryModuleType.JOURNEY_TARGET_POS.get());
             stop(level, entity, gameTime);
